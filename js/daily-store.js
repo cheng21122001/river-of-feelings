@@ -9,6 +9,9 @@ import { getDB, hasStore, todayStr } from "./store.js";
 const STORE = "daily";
 const LS_MIRROR = "river_daily_v1";   // IDB 不可用时的兜底存放
 
+/* 认得的项目。movie 已经不在「河」页列出了（看电影是休闲，不是日课），
+   但**不能**从这里删掉——valid() 拿这张表过滤，删了会让已有的电影记录
+   在下次加载时被静默丢弃。留着定义，历史记录就还认得出来。 */
 export const ITEMS = {
   vocab:   { label: "背词"   },
   reading: { label: "读课件" },
@@ -18,7 +21,8 @@ export const ITEMS = {
   movie:   { label: "电影"   }
 };
 
-export const ITEM_KEYS = ["vocab", "reading", "writing", "spanish", "fitness", "movie"];
+/* 「河」页每天列出的项目，顺序即显示顺序。 */
+export const ITEM_KEYS = ["vocab", "reading", "writing", "spanish", "fitness"];
 
 let cache = [];
 let usingFallback = false;

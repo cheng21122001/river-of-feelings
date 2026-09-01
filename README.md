@@ -95,11 +95,15 @@ anon key 本来就是公开值，真正的秘密只有 token。token 泄露的�
 日课记录：
 
 ```js
-{ id, date: "YYYY-MM-DD", ts, item: "vocab"|"reading"|"writing"|"spanish"|"fitness"|"movie",
+{ id, date: "YYYY-MM-DD", ts, item: "vocab"|"reading"|"writing"|"spanish"|"fitness",
   editedTs?, deleted?, dirty? }
 ```
 
 一条记录只说明「这一天这个项目做了」。没有时长、没有备注——刻意的，不把一天折算成数字。
+
+`movie`（电影）2026-09-01 从「河」页的列表里拿掉了——看电影是休闲，不是日课。
+但它在 `daily-store.js` 的 `ITEMS` 里**必须保留定义**：`valid()` 靠那张表过滤，
+删掉会让已有的电影记录在下次加载时被静默丢弃。要下线一个项目，只从 `ITEM_KEYS` 里移除。
 
 曾经有一份存在 `localStorage.river_daily_schedule` 的 7×5 排班表，2026-09-01 删掉了：
 哪天做什么日历上已经排了，app 里再存一份就是第二个真相源。旧设备上那个 key 不再被读取，留着无害。
