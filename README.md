@@ -32,12 +32,10 @@ js/app.js               启动、路由、各页装配
 js/config.js            Supabase URL 与 anon key（公开值，靠 RLS 保护）
 js/cloud.js             登录、拉取、上传
 js/sync.js              何时同步、怎么合并
-js/daily-store.js       日课记录：IndexedDB daily store
-js/daily.js             日课界面：河页打卡、我页统计
 js/calendar-marks.js    「历」页的课表标注：读下面那份静态快照
 data/calendar-marks.json 上课日 / 公众假期 / 学期区间，从 Google 日历导出
 js/vendor/supabase.js   Supabase 客户端（本地放置，CDN 版离线时用不了）
-docs/daily_logs.sql     日课表的建表语句与行级权限
+docs/daily_logs.sql     日课表的建表语句（功能已下线，表和记录保留）
 docs/brief_digest.sql   给 morning brief 读的只读摘要函数
 sw.js                   离线缓存
 tools/make-icons.mjs    生成图标（node tools/make-icons.mjs）
@@ -53,8 +51,6 @@ artifact.html           旧版单文件存档，不再维护
 
 数据库那张表的建表语句和行级权限策略见 `docs/`（或 Supabase 项目里的 SQL Editor 历史）。**行级权限是安全的关键**：anon key 是公开值，谁都能拿到，但策略限定「只能读写 `auth.uid()` 等于自己的行」，所以拿到 key 也读不到别人的记录。
 
-心情和日课是两条独立的流水线，合并规则完全相同。换账号时两套数据必须一起清空重拉——漏掉任何一套都会让上一个账号的记录残留在新账号里。
-
 ## 跟日历和 morning brief 的连接
 
 三条线，方向各不相同。
@@ -65,7 +61,7 @@ artifact.html           旧版单文件存档，不再维护
 
 **river → morning brief。** brief 跑在 Anthropic 云端，读不到本机文件，只能走网络。
 `docs/brief_digest.sql` 在 Supabase 里建一个 `security definer` 函数，凭一个 token 换回
-**最近七天的心情标签、每天的日课项、连续天数**——没有 note 正文，没有写权限。
+**最近七天的心情标签和连续天数**——没有 note 正文，没有写权限。
 app 一行代码都不用改。云端一条 GET 就能取：
 
 ```
@@ -76,9 +72,7 @@ anon key 本来就是公开值，真正的秘密只有 token。token 泄露的�
 换 token 就是删一行插一行。**digest 算的是云端数据**，只有 app 同步过才是新的——
 两天没开 app，brief 就会说昨天没记录，那是事实不是故障。
 
-**日课本身不排班。**「河」页每天列出全部六项，做了就点一下。哪天该做什么由日历决定——
-日历上那份「学期学习地图」本来就把背词（英语专项）、读课件（深度整理块）、健身、写作（小红书）
-都排好了，app 里再维护一份 7×5 的排班表是重复的第二个真相源，所以删掉了。
+**日课已经整个下线。**哪天做了什么日历上就看得到，app 里再打一遍卡是重复记账。
 
 ## 改完之后
 
@@ -92,18 +86,11 @@ anon key 本来就是公开值，真正的秘密只有 token。token 泄露的�
 
 和旧版单文件版本完全一致。
 
-日课记录：
+**日课已在 2026-09-01 整个下线**（连同更早一天删掉的 7×5 排班表）：哪天做了什么日历上
+就有，app 里再记一遍是重复记账。删掉的是 `js/daily.js`、`js/daily-store.js`、「河」页的打卡区、
+「历」页格子右下角那颗「做了」的点，以及 `daily_logs` 的整条同步流水线。
 
-```js
-{ id, date: "YYYY-MM-DD", ts, item: "vocab"|"reading"|"writing"|"spanish"|"fitness",
-  editedTs?, deleted?, dirty? }
-```
-
-一条记录只说明「这一天这个项目做了」。没有时长、没有备注——刻意的，不把一天折算成数字。
-
-`movie`（电影）2026-09-01 从「河」页的列表里拿掉了——看电影是休闲，不是日课。
-但它在 `daily-store.js` 的 `ITEMS` 里**必须保留定义**：`valid()` 靠那张表过滤，
-删掉会让已有的电影记录在下次加载时被静默丢弃。要下线一个项目，只从 `ITEM_KEYS` 里移除。
-
-曾经有一份存在 `localStorage.river_daily_schedule` 的 7×5 排班表，2026-09-01 删掉了：
-哪天做什么日历上已经排了，app 里再存一份就是第二个真相源。旧设备上那个 key 不再被读取，留着无害。
+**数据没有删**：Supabase 的 `daily_logs` 表、里面的记录、以及本地 IndexedDB 那个 `daily`
+objectStore 都原样留着。`store.js` 仍然会建 `daily` store——动它要升数据库版本号，
+风险大而收益为零。localStorage 里的 `river_daily_schedule` 和 `river_sync_cursor_daily`
+不再被读取，后者在换账号时会被顺手清掉。

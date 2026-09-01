@@ -293,31 +293,9 @@ button.primary:active,button.ghost:active,.mood:active,.act:active,.em:active,
   .entry .confirm{flex-wrap:wrap;row-gap:6px}
 }
 
-/* ===== 日课 ===== */
-.daily{margin:18px 0 4px}
-.daily-h{font-size:13px;color:var(--ink-soft);margin-bottom:8px;letter-spacing:.05em}
-.daily-rows{display:flex;flex-direction:column;gap:6px}
-.daily-row{display:flex;align-items:center;justify-content:space-between;
-  gap:10px;width:100%;padding:11px 12px;border:1px solid var(--line);
-  border-radius:10px;background:transparent;color:var(--ink);
-  font:inherit;text-align:left;cursor:pointer}
-.daily-row.on{border-color:var(--card-b);background:var(--card)}
-.daily-name{font-size:14px}
-.daily-mark{font-size:15px;color:var(--ink-soft)}
-.daily-row.on .daily-mark{color:var(--ink)}
-
-/* 日课标记：格子右下角一个小点，不抢心情的底色。
-   用 var(--ink) 不用 currentColor：格子是 <button>，button 不继承 color，
-   currentColor 在两个主题下都会解析成浏览器默认的黑，夜间就成了黑点画在黑格子上。 */
-.cell.studied{position:relative}
-.cell.studied::after{content:"";position:absolute;right:1px;bottom:1px;
-  width:3px;height:3px;border-radius:50%;background:var(--ink);opacity:.75}
-.lg.studied-dot{position:relative;background:transparent;border:1px solid var(--line)}
-.lg.studied-dot::after{content:"";position:absolute;right:1px;bottom:1px;
-  width:3px;height:3px;border-radius:50%;background:var(--ink);opacity:.75}
-
 /* 课表标注：上课日左上角一竖，假期换一层斜纹底。
-   两个记号都避开右下角——那儿是日课的点。
+   用 var(--ink) 不用 currentColor：格子是 <button>，button 不继承 color，
+   currentColor 在两个主题下都会解析成浏览器默认的黑，夜间就成了黑线画在黑格子上。
    .lvl* 用的是 background 简写（会把 background-image 清成 none），
    所以斜纹必须写在它们后面，且选择器权重更高。 */
 .cell.classday::before,.lg.classday::before{content:"";position:absolute;left:1px;top:1px;
@@ -326,21 +304,4 @@ button.primary:active,button.ghost:active,.mood:active,.act:active,.em:active,
   rgba(var(--cell-rgb),.22) 0 1px,transparent 1px 4px)}
 .legend-marks{gap:14px}
 
-.sheet-sub{font-size:12px;color:var(--ink-soft);margin:14px 0 6px;letter-spacing:.06em}
-.daily-list{list-style:none;padding:0;margin:0;font-size:14px;line-height:1.9;color:var(--ink-soft)}
-
-/* ===== 「我」页的日课 ===== */
-/* 只有一行，用不着「这条河」那个两列网格——
-   套上去右半边会空出一块底色。这里是单独的一块。
-   标题已删，margin-top 补上原来 .section-h 的 44px。 */
-.daily-stats{border:1px solid var(--line);border-radius:10px;padding:18px 16px;
-  margin-top:44px}
-.daily-stats .me-row{padding:0}
-.daily-stats b{font-family:var(--font-mono);font-size:28px;font-weight:400;
-  line-height:1;font-variant-numeric:tabular-nums}
-.daily-stats span{font-size:11px;color:var(--ink-soft);letter-spacing:.1em}
-
-.me-row{display:flex;justify-content:space-between;align-items:baseline;
-  padding:7px 0;font-size:14px}
-.me-row span{color:var(--ink-soft)}
 

@@ -2,8 +2,6 @@
 
 import * as store from "./store.js";
 import { MOOD } from "./store.js";
-import * as daily from "./daily-store.js";
-import * as dailyUI from "./daily.js";
 import { createEntryList } from "./entries.js";
 import { renderYear } from "./calendar.js";
 import * as marks from "./calendar-marks.js";
@@ -22,7 +20,6 @@ let todaySel = null;
 
 async function boot() {
   const info = await store.init();
-  await daily.init();
   // 课表标注要在第一次画「历」之前就位，否则格子得重画一遍。
   // load() 自己吞掉失败，取不到就是没有标注。
   await marks.load();
@@ -67,7 +64,6 @@ function refresh() {
 
   renderLedger(list);
   renderRecent(list);
-  renderDaily();
   renderHistory();
   renderMe(list);
   sync.scheduleSync();   // 有本地改动就攒一会儿推上去；没登录时它自己不动
@@ -113,12 +109,6 @@ function renderLedger(list) {
   $("#sLow").textContent = s.low;
 }
 
-function renderDaily() {
-  // 日课打卡要让「历」页的年度日历跟着更新（今天那格的小点），
-  // 所以这里接的是全局 refresh，而不只是排同步——refresh 内部本来就会调 scheduleSync。
-  dailyUI.renderToday($("#dailyToday"), () => refresh());
-}
-
 function renderRecent(list) {
   const shown = showAllRecent ? list : list.slice(0, RECENT_LIMIT);
   $("#entryCount").textContent = list.length ? list.length + " 条" : "";
@@ -158,7 +148,7 @@ function renderHistory() {
   // 没有课表快照就别摆一行没用的图例
   $("#legendMarks").hidden = !marks.hasAny();
 
-  renderYear($("#yearGrid"), viewYear, list, daily.datesWithLogs(), openDaySheet);
+  renderYear($("#yearGrid"), viewYear, list, openDaySheet);
 }
 
 /* ================= 某一天（抽屉） ================= */
@@ -180,17 +170,6 @@ function openDaySheet(date) {
     list.render(dayEntries, false);
 
     function rerenderSheetList() { list.render(store.onDate(date), false); }
-
-    // 日课段落——心情记录列表之后，没有日课记录的日子不显示
-    const logs = daily.onDate(date);
-    if (logs.length) {
-      const dailyBox = document.createElement("div");
-      dailyBox.innerHTML = '<div class="sheet-sub">日课</div>' +
-        '<ul class="daily-list">' +
-        logs.map(e => "<li>" + esc(daily.ITEMS[e.item].label) + "</li>").join("") +
-        "</ul>";
-      body.appendChild(dailyBox);
-    }
 
     // 补记 / 再记一条
     const add = document.createElement("div");
@@ -247,7 +226,6 @@ function renderMe(list) {
     tile(s.low, "次不妙") +
     tile(first ? first.slice(5).replace("-", "/") : "—", first ? first.slice(0, 4) + " 年起" : "还没开始");
 
-  dailyUI.renderStats($("#dailyStats"));
 }
 
 function tile(v, label) {

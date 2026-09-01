@@ -6,7 +6,6 @@
 
 import * as store from "./store.js";
 import * as cloud from "./cloud.js";
-import * as daily from "./daily-store.js";
 
 const AUTO_INTERVAL = 5 * 60 * 1000;   // 兜底轮询
 const DEBOUNCE = 1500;                 // 本地写入后等一会儿再推，避免连打
@@ -24,7 +23,7 @@ const listeners = [];
 export function getState() {
   return {
     user, status, message, lastAt,
-    pendingCount: store.dirtyRows().length + daily.dirtyRows().length
+    pendingCount: store.dirtyRows().length
   };
 }
 
@@ -79,17 +78,8 @@ export async function syncNow() {
   try {
     await handleAccountSwitch();
 
-    // 心情：这条线的失败照旧向外抛，它是这个 App 的本体。
     const remote = await cloud.pull();
     const applied = await store.applyRemote(remote);
-
-    // 日课：单独兜住。日课那张表出问题不该连累心情记录的收发。
-    let appliedDaily = 0;
-    let dailyErr = null;
-    try {
-      const remoteDaily = await cloud.pullDaily();
-      appliedDaily = await daily.applyRemote(remoteDaily);
-    } catch (e) { dailyErr = e; }
 
     const dirty = store.dirtyRows();
     if (dirty.length) {
@@ -97,24 +87,9 @@ export async function syncNow() {
       await store.markClean(dirty.map(e => e.id));
     }
 
-    const dirtyDaily = daily.dirtyRows();
-    if (dirtyDaily.length) {
-      try {
-        await cloud.pushDaily(dirtyDaily, user.id);
-        await daily.markClean(dirtyDaily.map(e => e.id));
-      } catch (e) { dailyErr = dailyErr || e; }
-    }
-
     lastAt = Date.now();
-    if (dailyErr) {
-      // statusText() 会给 message 前面再拼一次「同步出错：」，
-      // 这里只补「日课」这个限定语，不重复「同步出错」四个字，
-      // 拼出来是「同步出错：日课 · <具体错误>」。
-      set("error", "日课 · " + (dailyErr.message || dailyErr));
-    } else {
-      set("ok");
-    }
-    const touched = applied || dirty.length || appliedDaily || dirtyDaily.length;
+    set("ok");
+    const touched = applied || dirty.length;
     if (touched && onDataChanged) onDataChanged();
   } catch (e) {
     const m = String(e && e.message ? e.message : e);
@@ -138,10 +113,8 @@ async function handleAccountSwitch() {
 
   if (!prev) {
     await store.markAllDirty();
-    await daily.markAllDirty();
   } else {
     await store.clearAll();
-    await daily.clearAll();
     cloud.resetCursor();
     if (onDataChanged) onDataChanged();
   }
@@ -180,7 +153,7 @@ export async function signOut() {
 }
 
 export function statusText() {
-  const n = store.dirtyRows().length + daily.dirtyRows().length;
+  const n = store.dirtyRows().length;
   switch (status) {
     case "signed-out": return "未登录 · 记录只存在这台设备";
     case "syncing":    return "正在同步…";
