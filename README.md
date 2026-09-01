@@ -33,8 +33,7 @@ js/config.js            Supabase URL 与 anon key（公开值，靠 RLS 保护�
 js/cloud.js             登录、拉取、上传
 js/sync.js              何时同步、怎么合并
 js/daily-store.js       日课记录：IndexedDB daily store
-js/schedule.js          排班表（存 localStorage，不同步）
-js/daily.js             日课界面：河页打卡、我页统计与排班表
+js/daily.js             日课界面：河页打卡、我页统计
 js/calendar-marks.js    「历」页的课表标注：读下面那份静态快照
 data/calendar-marks.json 上课日 / 公众假期 / 学期区间，从 Google 日历导出
 js/vendor/supabase.js   Supabase 客户端（本地放置，CDN 版离线时用不了）
@@ -77,10 +76,9 @@ anon key 本来就是公开值，真正的秘密只有 token。token 泄露的�
 换 token 就是删一行插一行。**digest 算的是云端数据**，只有 app 同步过才是新的——
 两天没开 app，brief 就会说昨天没记录，那是事实不是故障。
 
-**排班表 → 日历。** 日历上那份「学期学习地图」已经把日课里的背词（英语专项）、读课件（深度整理块）、
-健身、写作（小红书）都排进去了，只有西语没有，所以只新建了一条周六周日 08:00 的重复事件。
-`js/schedule.js` 的 `DEFAULT` 跟着日历对齐了一次；改 `DEFAULT` 必须把同文件里的 `VERSION` 加一，
-否则已经存过 localStorage 的设备永远看不到新默认值。
+**日课本身不排班。**「河」页每天列出全部六项，做了就点一下。哪天该做什么由日历决定——
+日历上那份「学期学习地图」本来就把背词（英语专项）、读课件（深度整理块）、健身、写作（小红书）
+都排好了，app 里再维护一份 7×5 的排班表是重复的第二个真相源，所以删掉了。
 
 ## 改完之后
 
@@ -103,4 +101,5 @@ anon key 本来就是公开值，真正的秘密只有 token。token 泄露的�
 
 一条记录只说明「这一天这个项目做了」。没有时长、没有备注——刻意的，不把一天折算成数字。
 
-排班表存在 `localStorage` 的 `river_daily_schedule`，**不同步**——一份 7×5 的小配置，换设备重填比加一条同步流水线便宜。
+曾经有一份存在 `localStorage.river_daily_schedule` 的 7×5 排班表，2026-09-01 删掉了：
+哪天做什么日历上已经排了，app 里再存一份就是第二个真相源。旧设备上那个 key 不再被读取，留着无害。

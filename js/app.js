@@ -248,15 +248,6 @@ function renderMe(list) {
     tile(first ? first.slice(5).replace("-", "/") : "—", first ? first.slice(0, 4) + " 年起" : "还没开始");
 
   dailyUI.renderStats($("#dailyStats"));
-  dailyUI.renderSchedule($("#dailySched"), () => {
-    // 排班表变了，「河」页今天排的项目要跟着变。
-    // 接的是全局 refresh，跟 renderDaily() 保持一致——renderSchedule/renderToday
-    // 纯渲染时都不会主动调 onChange，只有用户点击才触发一次，不会递归。
-    // 之前接的是 sync.scheduleSync()，会导致排班表编辑后「河」页打卡/撤销
-    // 不再触发全局刷新，直到下一次 refresh() 才恢复；未登录时 scheduleSync()
-    // 直接空转，等于完全没有自动恢复路径。改回 refresh() 修复这个降级。
-    dailyUI.renderToday($("#dailyToday"), () => refresh());
-  });
 }
 
 function tile(v, label) {
