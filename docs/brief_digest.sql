@@ -4,9 +4,11 @@
 -- 为什么要这么绕：morning brief 跑在 Anthropic 云端，读不到本机文件，只能走网络。
 -- 直接把账号密码交给它，等于把日记原文押在一句存在别人服务器上的明文密码后面。
 -- 这里改成：云端只知道一个 token，token 能换来的东西被死死限制在
--- 「最近七天的心情标签和打卡项」——没有 note 正文，也没有任何写权限。
+-- 「最近七天的心情标签和连续天数」——没有 note 正文，也没有任何写权限。
 --
--- app 本身一行代码都不用改，读写照旧走 entries / daily_logs 的 RLS。
+-- app 本身一行代码都不用改，读写照旧走 entries 的 RLS。
+--
+-- 2026-09-01：日课功能下线，本函数不再返回 items 字段（daily_logs 表和记录保留）。
 
 -- ============ 1) token → 用户 ============
 create table if not exists public.brief_tokens (
@@ -21,7 +23,7 @@ create table if not exists public.brief_tokens (
 alter table public.brief_tokens enable row level security;
 
 -- ============ 2) 只读摘要函数 ============
--- security definer：以函数属主的身份跑，因此能越过 entries / daily_logs 的 RLS。
+-- security definer：以函数属主的身份跑，因此能越过 entries 的 RLS。
 -- 安全全靠函数体本身收口——它只认 token 查出来的那一个 user_id，
 -- 也只 select 聚合得出的字段，note 列从头到尾没有出现过。
 -- 标 stable 是为了让 PostgREST 允许用 GET 调用（云端那边一条 curl 就够）。
@@ -73,27 +75,16 @@ begin
   ),
   day_count as (
     select date, count(*) as n from e group by date
-  ),
-  day_items as (
-    select date, array_agg(distinct item order by item) as items
-      from public.daily_logs
-     where user_id = uid
-       and coalesce(deleted, false) = false
-       and date >= to_char(today - 6, 'YYYY-MM-DD')
-       and date <= to_char(today, 'YYYY-MM-DD')
-     group by date
   )
   select json_agg(row_to_json(x) order by x.date)
     into days
     from (
       select to_char(span.d, 'YYYY-MM-DD')       as date,
              day_mood.mood                        as mood,
-             coalesce(day_count.n, 0)             as entries,
-             coalesce(day_items.items, '{}')      as items
+             coalesce(day_count.n, 0)             as entries
         from span
         left join day_mood  on day_mood.date  = to_char(span.d, 'YYYY-MM-DD')
         left join day_count on day_count.date = to_char(span.d, 'YYYY-MM-DD')
-        left join day_items on day_items.date = to_char(span.d, 'YYYY-MM-DD')
     ) x;
 
   -- ---- 连续记录天数 ----
