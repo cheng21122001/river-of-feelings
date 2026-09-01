@@ -3,7 +3,7 @@
    改了任何静态文件，就把 VERSION 加一。
 */
 
-const VERSION = "river-v20";
+const VERSION = "river-v21";
 
 const ASSETS = [
   "./",
@@ -22,6 +22,8 @@ const ASSETS = [
   "js/daily-store.js",
   "js/schedule.js",
   "js/daily.js",
+  "js/calendar-marks.js",
+  "data/calendar-marks.json",
   "js/vendor/supabase.js",
   "icons/icon-192.png",
   "icons/icon-512.png",

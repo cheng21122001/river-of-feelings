@@ -35,8 +35,11 @@ js/sync.js              何时同步、怎么合并
 js/daily-store.js       日课记录：IndexedDB daily store
 js/schedule.js          排班表（存 localStorage，不同步）
 js/daily.js             日课界面：河页打卡、我页统计与排班表
+js/calendar-marks.js    「历」页的课表标注：读下面那份静态快照
+data/calendar-marks.json 上课日 / 公众假期 / 学期区间，从 Google 日历导出
 js/vendor/supabase.js   Supabase 客户端（本地放置，CDN 版离线时用不了）
 docs/daily_logs.sql     日课表的建表语句与行级权限
+docs/brief_digest.sql   给 morning brief 读的只读摘要函数
 sw.js                   离线缓存
 tools/make-icons.mjs    生成图标（node tools/make-icons.mjs）
 artifact.html           旧版单文件存档，不再维护
@@ -52,6 +55,32 @@ artifact.html           旧版单文件存档，不再维护
 数据库那张表的建表语句和行级权限策略见 `docs/`（或 Supabase 项目里的 SQL Editor 历史）。**行级权限是安全的关键**：anon key 是公开值，谁都能拿到，但策略限定「只能读写 `auth.uid()` 等于自己的行」，所以拿到 key 也读不到别人的记录。
 
 心情和日课是两条独立的流水线，合并规则完全相同。换账号时两套数据必须一起清空重拉——漏掉任何一套都会让上一个账号的记录残留在新账号里。
+
+## 跟日历和 morning brief 的连接
+
+三条线，方向各不相同。
+
+**日历 → 「历」页。** `data/calendar-marks.json` 是一份静态快照：上课日、新加坡公众假期、学期区间。
+格子上上课日画左上角一竖，公众假期换一层斜纹底。**不在浏览器里连 Google**——那要一整套 OAuth，
+为了两个记号不值得，而且离线时也得画得出来。学期换了就重新导一份，取不到文件时全部标注为空，日历照常画。
+
+**river → morning brief。** brief 跑在 Anthropic 云端，读不到本机文件，只能走网络。
+`docs/brief_digest.sql` 在 Supabase 里建一个 `security definer` 函数，凭一个 token 换回
+**最近七天的心情标签、每天的日课项、连续天数**——没有 note 正文，没有写权限。
+app 一行代码都不用改。云端一条 GET 就能取：
+
+```
+https://<project>.supabase.co/rest/v1/rpc/brief_digest?apikey=<anon>&p_token=<token>
+```
+
+anon key 本来就是公开值，真正的秘密只有 token。token 泄露的最坏后果是别人看到七天的心情统计，
+换 token 就是删一行插一行。**digest 算的是云端数据**，只有 app 同步过才是新的——
+两天没开 app，brief 就会说昨天没记录，那是事实不是故障。
+
+**排班表 → 日历。** 日历上那份「学期学习地图」已经把日课里的背词（英语专项）、读课件（深度整理块）、
+健身、写作（小红书）都排进去了，只有西语没有，所以只新建了一条周六周日 08:00 的重复事件。
+`js/schedule.js` 的 `DEFAULT` 跟着日历对齐了一次；改 `DEFAULT` 必须把同文件里的 `VERSION` 加一，
+否则已经存过 localStorage 的设备永远看不到新默认值。
 
 ## 改完之后
 

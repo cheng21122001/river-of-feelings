@@ -7,17 +7,23 @@
 import { ITEM_KEYS } from "./daily-store.js";
 
 const LS_KEY = "river_daily_schedule";
+const LS_VER = "river_daily_schedule_v";
+/* 改了 DEFAULT 就把这个加一。存量值的版本对不上就会被丢掉，
+   否则新默认值对已经用过这个 app 的设备永远不生效。 */
+const VERSION = "2";
 
-/* 背词和西语每天都排：这两项都是二十分钟以内的量，断一天比补一天贵。
-   读课件、写作、健身按周排。健身默认一三五，只是个起始值。 */
+/* 跟 Google 日历上那份「学期学习地图」对齐（2026-09）：
+   背词 = 每天的「英语专项」；读课件 = 每天的深度整理块／预习／查漏，周日只有弹性缓冲所以空着；
+   健身 = 周四那个独立块，其余靠「弹性机动·健身补位」；写作 = 周四晚和周六的小红书；
+   看片 = 周六的拉片固定时段；西语日历上原本没有，现另建了周六周日早上的重复事件。 */
 export const DEFAULT = {
-  1: ["vocab", "spanish", "fitness"],
-  2: ["vocab", "spanish", "reading"],
-  3: ["vocab", "spanish", "fitness"],
-  4: ["vocab", "spanish", "reading"],
-  5: ["vocab", "spanish", "fitness", "movie"],
-  6: ["vocab", "spanish", "writing", "movie"],
-  7: ["vocab", "spanish", "movie"]
+  1: ["vocab", "reading", "fitness"],
+  2: ["vocab", "reading"],
+  3: ["vocab", "reading", "fitness"],
+  4: ["vocab", "reading", "writing", "fitness"],
+  5: ["vocab", "reading", "fitness"],
+  6: ["vocab", "reading", "writing", "spanish", "movie"],
+  7: ["vocab", "spanish"]
 };
 
 let cache = null;
@@ -35,13 +41,20 @@ function clean(raw) {
 export function get() {
   if (cache) return cache;
   let raw = null;
-  try { raw = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) {}
+  try {
+    // 版本不符就当没存过：七行开关重填不到一分钟，
+    // 留着旧值的代价是新的 DEFAULT 永远看不见。
+    if (localStorage.getItem(LS_VER) === VERSION) raw = JSON.parse(localStorage.getItem(LS_KEY));
+  } catch (e) {}
   cache = raw ? clean(raw) : clean(DEFAULT);
   return cache;
 }
 
 function save() {
-  try { localStorage.setItem(LS_KEY, JSON.stringify(cache)); } catch (e) {}
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(cache));
+    localStorage.setItem(LS_VER, VERSION);
+  } catch (e) {}
 }
 
 export function forDay(dow) { return get()[dow] || []; }

@@ -6,6 +6,7 @@ import * as daily from "./daily-store.js";
 import * as dailyUI from "./daily.js";
 import { createEntryList } from "./entries.js";
 import { renderYear } from "./calendar.js";
+import * as marks from "./calendar-marks.js";
 import { yearLine } from "./digest.js";
 import { $, esc, toast, openSheet, closeSheet, initSheet, prettyDate } from "./ui.js";
 import * as sync from "./sync.js";
@@ -22,6 +23,9 @@ let todaySel = null;
 async function boot() {
   const info = await store.init();
   await daily.init();
+  // 课表标注要在第一次画「历」之前就位，否则格子得重画一遍。
+  // load() 自己吞掉失败，取不到就是没有标注。
+  await marks.load();
 
   initSheet();
   initTabs();
@@ -150,6 +154,9 @@ function renderHistory() {
 
   const list = all.filter(e => e.date.startsWith(String(viewYear)));
   $("#yearLine").textContent = yearLine(list);
+
+  // 没有课表快照就别摆一行没用的图例
+  $("#legendMarks").hidden = !marks.hasAny();
 
   renderYear($("#yearGrid"), viewYear, list, daily.datesWithLogs(), openDaySheet);
 }

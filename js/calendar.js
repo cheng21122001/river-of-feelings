@@ -5,6 +5,7 @@
 import { dayMood, todayStr } from "./store.js";
 import { MONTHS } from "./digest.js";
 import { esc } from "./ui.js";
+import { isClassDay, holidayOf } from "./calendar-marks.js";
 
 const WD = ["一", "二", "三", "四", "五", "六", "日"];
 
@@ -69,8 +70,16 @@ function monthHTML(year, m, byDate, today, monthEntries, dailyDates) {
     const studied = dailyDates.has(date);
     if (studied) cls.push("studied");
 
+    // 课表标注：上课日画左上角一竖，公众假期换一层底纹。
+    // 两个记号占的位置互不重叠，也不碰右下角那颗日课的点。
+    const holiday = holidayOf(date);
+    const classDay = isClassDay(date);
+    if (classDay) cls.push("classday");
+    if (holiday) cls.push("holiday");
+
     const aria = date + (mood ? "，" + ({ happy: "快乐", calm: "平静", low: "不妙" }[mood]) : "，没有记录") +
-                 (n ? "，" + n + " 条" : "") + (studied ? "，做了日课" : "");
+                 (n ? "，" + n + " 条" : "") + (studied ? "，做了日课" : "") +
+                 (classDay ? "，上课日" : "") + (holiday ? "，" + holiday : "");
 
     cells.push(
       '<button class="' + cls.join(" ") + '" data-date="' + date + '" aria-label="' + esc(aria) + '">' +
