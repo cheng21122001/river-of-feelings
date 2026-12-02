@@ -1,11 +1,10 @@
 /* calendar.js — 一年的样子：12 个月方阵。
-   格子的心情 = 当天出现次数最多的那种（打平取最晚一条），规则在 store.dayMood。
+   格子只画当天记了几条，越多越深。心情不上格子，点开那天再看。
 */
 
-import { dayMood, todayStr } from "./store.js";
+import { todayStr } from "./store.js";
 import { MONTHS } from "./digest.js";
 import { esc } from "./ui.js";
-import { isClassDay, holidayOf } from "./calendar-marks.js";
 
 const WD = ["一", "二", "三", "四", "五", "六", "日"];
 
@@ -58,39 +57,20 @@ function monthHTML(year, m, byDate, today, monthEntries) {
       continue;
     }
 
-    const dayEntries = byDate.get(date);
-    const mood = dayMood(dayEntries);
-    const n = dayEntries ? dayEntries.length : 0;
-
-    // 底色分五档：没记 / 1 / 2 / 3 / 4 条以上。中间的标记仍然只表示心情。
-    const cls = ["cell", mood || "none", "lvl" + Math.min(4, n)];
+    const n = (byDate.get(date) || []).length;
+    const cls = ["cell", "lvl" + Math.min(4, n)];
     if (date === today) cls.push("today");
 
-    // 课表标注：上课日画左上角一竖，公众假期换一层底纹。两个记号互不重叠。
-    const holiday = holidayOf(date);
-    const classDay = isClassDay(date);
-    if (classDay) cls.push("classday");
-    if (holiday) cls.push("holiday");
-
-    const aria = date + (mood ? "，" + ({ happy: "快乐", calm: "平静", low: "不妙" }[mood]) : "，没有记录") +
-                 (n ? "，" + n + " 条" : "") +
-                 (classDay ? "，上课日" : "") + (holiday ? "，" + holiday : "");
-
     cells.push(
-      '<button class="' + cls.join(" ") + '" data-date="' + date + '" aria-label="' + esc(aria) + '">' +
-      "<i></i></button>"
+      '<button class="' + cls.join(" ") + '" data-date="' + date + '" aria-label="' +
+      esc(date + (n ? "，" + n + " 条" : "，没有记录")) + '"></button>'
     );
   }
 
   return '<section class="month">' +
-    '<div class="m-cal">' +
-      '<div class="m-wd">' + WD.map(w => "<span>" + w + "</span>").join("") + "</div>" +
-      '<div class="m-grid">' + cells.join("") + "</div>" +
-    "</div>" +
-    '<div class="m-side">' +
-      '<div class="m-head"><h4>' + MONTHS[m] + "</h4>" +
-      // 天数和条数一起给，才看得出「记了几天」和「记得多密」的区别
+    '<div class="m-head"><h4>' + MONTHS[m] + "</h4>" +
       (days ? '<span class="m-count">' + days + " 天 · " + total + " 条</span>" : "") + "</div>" +
-    "</div>" +
+    '<div class="m-wd">' + WD.map(w => "<span>" + w + "</span>").join("") + "</div>" +
+    '<div class="m-grid">' + cells.join("") + "</div>" +
     "</section>";
 }

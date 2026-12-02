@@ -143,44 +143,30 @@ button.ghost:hover{color:var(--ink);border-color:var(--ink-soft)}
 .year-mid b{display:block;font-family:var(--font-mono);font-size:26px;font-weight:400;letter-spacing:.06em}
 .year-mid span{display:block;margin-top:5px;font-size:11px;color:var(--ink-soft);font-family:var(--font-mono);letter-spacing:0;white-space:nowrap}
 
-.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;
-  font-size:11.5px;color:var(--ink-faint);letter-spacing:.06em}
-.legend:last-of-type{margin-bottom:26px}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend-freq{gap:10px}
-.legend-freq b{font-weight:400;margin-right:2px}
-.lg{width:13px;height:13px;border-radius:3px;background:var(--cell);display:inline-flex;align-items:center;justify-content:center;position:relative}
-.lg.happy::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink)}
-.lg.calm::after{content:"";width:8px;height:2px;border-radius:2px;background:var(--ink-soft)}
-.lg.low::after{content:"";width:6px;height:6px;border-radius:50%;border:1.5px solid var(--ink)}
+.legend{display:flex;gap:4px;justify-content:center;align-items:center;margin:0 0 30px;
+  font-size:11px;color:var(--ink-faint);letter-spacing:.06em}
+.legend span{margin:0 6px}
+.lg{width:11px;height:11px;border-radius:2px}
 
-#yearGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(316px,1fr));gap:26px 34px}
-/* 小日历在左，月名与小结在右——这样一屏能放下好几个月，也不会把小结挤成面条 */
-.month{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start;min-width:0}
-.m-cal{min-width:0}
-.m-side{min-width:0}
-.m-head{margin-bottom:6px}
-.m-head h4{margin:0;font-size:14px;font-weight:600;letter-spacing:.14em}
-.m-count{display:block;margin-top:3px;font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);letter-spacing:.04em}
+/* 一年 12 个月：宽屏四列（一行一个季度），窄屏三列。月名在日历上方。 */
+#yearGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:30px 26px}
+.month{min-width:0}
+.m-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:8px}
+.m-head h4{margin:0;font-size:13px;font-weight:600;letter-spacing:.12em;white-space:nowrap;flex:none}
+.m-count{min-width:0;font-family:var(--font-mono);font-size:10.5px;color:var(--ink-faint);white-space:nowrap}
 .m-wd,.m-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
 .m-wd{margin-bottom:4px}
-.m-wd span{text-align:center;font-size:9px;color:var(--ink-faint);letter-spacing:0}
-.cell{aspect-ratio:1;border:none;padding:0;border-radius:3px;background:transparent;
-  display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;transition:.15s}
+.m-wd span{text-align:center;font-size:9px;line-height:1.4;color:var(--ink-faint)}
+.cell{aspect-ratio:1;border:none;padding:0;border-radius:2px;background:transparent;cursor:pointer;transition:box-shadow .15s}
 .cell.pad,.cell.future{cursor:default;pointer-events:none}
-/* 底色 = 那天记了几条；中间的标记仍然只表示心情。
-   五档共用一个基色，只有 alpha 在变，日夜两套主题各给一次基色即可。 */
-.lvl0{background:rgba(var(--cell-rgb),.028)}
-.lvl1{background:rgba(var(--cell-rgb),.055)}
-.lvl2{background:rgba(var(--cell-rgb),.105)}
-.lvl3{background:rgba(var(--cell-rgb),.175)}
-.lvl4{background:rgba(var(--cell-rgb),.26)}
+/* 颜色 = 那天记了几条。同一个墨色只调透明度，日夜主题各给一次基色就够。 */
+.lvl0{background:rgba(var(--cell-rgb),.06)}
+.lvl1{background:rgba(var(--cell-rgb),.24)}
+.lvl2{background:rgba(var(--cell-rgb),.44)}
+.lvl3{background:rgba(var(--cell-rgb),.66)}
+.lvl4{background:rgba(var(--cell-rgb),.88)}
 .cell:not(.pad):not(.future):hover{box-shadow:0 0 0 1px var(--ink-soft)}
-.cell.today{box-shadow:0 0 0 1.5px var(--ink)}
-.cell i{display:block}
-.cell.happy i{width:38%;height:38%;border-radius:50%;background:var(--ink)}
-.cell.calm i{width:50%;height:2px;border-radius:2px;background:var(--ink-soft)}
-.cell.low i{width:38%;height:38%;border-radius:50%;border:1.5px solid var(--ink);box-sizing:border-box}
+.cell.today{box-shadow:0 0 0 1px var(--page),0 0 0 2px var(--ink)}
 
 /* ---------- 我 ---------- */
 .me-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);
@@ -268,20 +254,11 @@ button.primary:active,button.ghost:active,.mood:active,.act:active,.em:active,
   /* 窄屏上原来是一列月份、日历挤在左边 132px、右边一大片空着，
      一年拉成很长一条。改成三列——12 个月正好四行，每行一个季度，
      一屏就能看完一整年。月份名移到日历上方，日历吃满自己那一列。 */
-  #yearGrid{grid-template-columns:repeat(3,1fr);gap:16px 10px}
-  /* align-content:start 不能少：同一排里最高的那个月决定行高，
-     矮的月份会被撑高，多出来的空间默认平摊给它的两行——
-     月份名那行变胖、日历被推下去，一排三个月就对不齐了。 */
-  .month{grid-template-columns:1fr;grid-template-rows:auto auto;
-    align-content:start;gap:4px}
-  .m-side{order:-1}
-  /* 天数条数和月份名并排。单独占一行的话，有记录的月份会比
-     同一排的其他月份矮一截，四季那四行就对不齐了。 */
-  .m-head{margin-bottom:0;display:flex;align-items:baseline;gap:5px}
-  .m-head h4{font-size:11px;letter-spacing:.06em;flex:0 0 auto}
-  .m-count{display:inline;margin-top:0;font-size:9px;letter-spacing:0;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .m-wd,.m-grid{gap:1.5px}
+  #yearGrid{grid-template-columns:repeat(3,1fr);gap:20px 12px}
+  .m-head{margin-bottom:5px}
+  .m-head h4{font-size:11px;letter-spacing:.06em}
+  .m-count{font-size:9px;overflow:hidden;text-overflow:ellipsis}
+  .m-wd,.m-grid{gap:2px}
   .m-wd{margin-bottom:2px}
   .m-wd span{font-size:7px}
   .wrap{padding-left:18px;padding-right:18px}
@@ -293,15 +270,5 @@ button.primary:active,button.ghost:active,.mood:active,.act:active,.em:active,
   .entry .confirm{flex-wrap:wrap;row-gap:6px}
 }
 
-/* 课表标注：上课日左上角一竖，假期换一层斜纹底。
-   用 var(--ink) 不用 currentColor：格子是 <button>，button 不继承 color，
-   currentColor 在两个主题下都会解析成浏览器默认的黑，夜间就成了黑线画在黑格子上。
-   .lvl* 用的是 background 简写（会把 background-image 清成 none），
-   所以斜纹必须写在它们后面，且选择器权重更高。 */
-.cell.classday::before,.lg.classday::before{content:"";position:absolute;left:1px;top:1px;
-  width:1.5px;height:34%;border-radius:1px;background:var(--ink);opacity:.5}
-.cell.holiday,.lg.holiday{background-image:repeating-linear-gradient(-45deg,
-  rgba(var(--cell-rgb),.22) 0 1px,transparent 1px 4px)}
-.legend-marks{gap:14px}
 
 
