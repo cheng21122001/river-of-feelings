@@ -4,30 +4,30 @@
   --font-serif:"Noto Serif SC",Georgia,"Songti SC","STSong",serif;
   --font-mono:ui-monospace,"SF Mono","SFMono-Regular",Menlo,"Cascadia Mono",monospace;
   /* dark (default) */
-  --ink:#f2f2f0;--ink-soft:#a0a09e;--ink-faint:#5a5a58;
-  --line:rgba(255,255,255,.10);--card:rgba(255,255,255,.035);--card-b:rgba(255,255,255,.13);
-  --hi:rgba(255,255,255,.08);--field-bg:rgba(0,0,0,.40);--cell:rgba(255,255,255,.055);--cell-rgb:255,255,255;
-  --page:#070707;
+  --ink:#e4ece8;--ink-soft:#93aaa3;--ink-faint:#58706a;
+  --line:rgba(170,215,205,.12);--card:rgba(150,205,195,.045);--card-b:rgba(160,210,200,.16);
+  --hi:rgba(120,190,175,.14);--field-bg:rgba(0,10,12,.45);--cell:rgba(150,205,195,.07);--cell-rgb:150,205,195;
+  --page:#0c1719;--current:#7fb8a8;
 }
 @media (prefers-color-scheme: light){
   :root{
-    --ink:#1b1b18;--ink-soft:#57574f;--ink-faint:#8f8f88;
-    --line:rgba(0,0,0,.12);--card:rgba(0,0,0,.028);--card-b:rgba(0,0,0,.14);
-    --hi:rgba(0,0,0,.05);--field-bg:rgba(255,255,255,.60);--cell:rgba(0,0,0,.055);--cell-rgb:0,0,0;
-    --page:#e7e7e1;
+    --ink:#18292a;--ink-soft:#4d6463;--ink-faint:#86999a;
+    --line:rgba(20,60,60,.13);--card:rgba(255,255,255,.45);--card-b:rgba(20,60,60,.15);
+    --hi:rgba(40,110,100,.09);--field-bg:rgba(255,255,255,.7);--cell:rgba(20,70,65,.07);--cell-rgb:20,70,65;
+    --page:#e3ebe8;--current:#2f6f63;
   }
 }
 :root[data-theme="dark"]{
-  --ink:#f2f2f0;--ink-soft:#a0a09e;--ink-faint:#5a5a58;
-  --line:rgba(255,255,255,.10);--card:rgba(255,255,255,.035);--card-b:rgba(255,255,255,.13);
-  --hi:rgba(255,255,255,.08);--field-bg:rgba(0,0,0,.40);--cell:rgba(255,255,255,.055);--cell-rgb:255,255,255;
-  --page:#070707;
+  --ink:#e4ece8;--ink-soft:#93aaa3;--ink-faint:#58706a;
+  --line:rgba(170,215,205,.12);--card:rgba(150,205,195,.045);--card-b:rgba(160,210,200,.16);
+  --hi:rgba(120,190,175,.14);--field-bg:rgba(0,10,12,.45);--cell:rgba(150,205,195,.07);--cell-rgb:150,205,195;
+  --page:#0c1719;--current:#7fb8a8;
 }
 :root[data-theme="light"]{
-  --ink:#1b1b18;--ink-soft:#57574f;--ink-faint:#8f8f88;
-  --line:rgba(0,0,0,.12);--card:rgba(0,0,0,.028);--card-b:rgba(0,0,0,.14);
-  --hi:rgba(0,0,0,.05);--field-bg:rgba(255,255,255,.60);--cell:rgba(0,0,0,.055);--cell-rgb:0,0,0;
-  --page:#e7e7e1;
+  --ink:#18292a;--ink-soft:#4d6463;--ink-faint:#86999a;
+  --line:rgba(20,60,60,.13);--card:rgba(255,255,255,.45);--card-b:rgba(20,60,60,.15);
+  --hi:rgba(40,110,100,.09);--field-bg:rgba(255,255,255,.7);--cell:rgba(20,70,65,.07);--cell-rgb:20,70,65;
+  --page:#e3ebe8;--current:#2f6f63;
 }
 
 *{box-sizing:border-box}
@@ -272,3 +272,18 @@ button.primary:active,button.ghost:active,.mood:active,.act:active,.em:active,
 
 
 
+
+
+/* —— 河：深潭底色，标题下一道慢慢流的水纹 —— */
+header{position:relative;padding-bottom:22px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:14px;opacity:.55;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14'%3E%3Cpath d='M0 7 Q15 1 30 7 T60 7 T90 7 T120 7' fill='none' stroke='%237fb8a8' stroke-width='1.2'/%3E%3Cpath d='M0 11 Q15 6 30 11 T60 11 T90 11 T120 11' fill='none' stroke='%237fb8a8' stroke-width='.7' opacity='.6'/%3E%3C/svg%3E") 0 0/120px 14px repeat-x}
+@media (prefers-reduced-motion:no-preference){header::after{animation:river 9s linear infinite}}
+@keyframes river{to{background-position:120px 0}}
+.ask{border-radius:14px}
+.mood{border-radius:10px}
+.mood.sel{border-color:var(--current);box-shadow:0 0 0 1px var(--current) inset;background:var(--hi)}
+.mood.sel .disc{background:var(--current)}.mood.sel .ring{border-color:var(--current)}.mood.sel .bar{background:var(--current)}
+textarea{border-radius:10px}
+button.primary{background:var(--current);border-color:var(--current);color:var(--page);border-radius:999px}
+.row button{border-radius:999px}
